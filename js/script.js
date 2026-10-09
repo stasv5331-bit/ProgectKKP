@@ -1,135 +1,107 @@
-// Коэффициенты и базовые цены расчёта легко изменить здесь.
+// Цены и коэффициенты для расчёта
 const CONFIG = {
   area: {
     materialsPerSquareMeter: 8500,
-    laborPerSquareMeter: 6200,
+    laborPerSquareMeter: 6200
   },
   walls: {
     brick: 1.15,
-    drywall: 1,
+    drywall: 1
   },
   floors: {
     laminate: { materialsPerSquareMeter: 1800, laborPerSquareMeter: 900 },
     parquet: { materialsPerSquareMeter: 5200, laborPerSquareMeter: 2400 },
-    tile: { materialsPerSquareMeter: 3600, laborPerSquareMeter: 2100 },
+    tile: { materialsPerSquareMeter: 3600, laborPerSquareMeter: 2100 }
   },
   sockets: {
     materialsPerUnit: 450,
-    laborPerUnit: 850,
-  },
+    laborPerUnit: 850
+  }
 };
 
-const form = document.querySelector('#repair-form');
-const areaInput = document.querySelector('#area');
-const socketsInput = document.querySelector('#sockets');
-const areaValue = document.querySelector('#area-value');
-const socketsValue = document.querySelector('#sockets-value');
-const materialsCost = document.querySelector('#materials-cost');
-const laborCost = document.querySelector('#labor-cost');
-const totalCost = document.querySelector('#total-cost');
-const saveButton = document.getElementById('save-btn');
-const isAuthorized = false; // имитация: пользователь не авторизован
+const form = document.getElementById('repair-form');
 
-// Форматирует сумму с разделителями, привычными для русской локали.
-function formatCurrency(amount) {
-  return `${Math.round(amount).toLocaleString('ru-RU')} ₽`;
-}
-
-function updateRange(input) {
-  const progress = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
-  input.style.setProperty('--range-progress', `${progress}%`);
-}
-
-function showNotification(message, type = 'success') {
+// Показываем уведомление
+function showNotification(message, type) {
   const notification = document.createElement('div');
-  notification.className = `notification ${type}`;
+  notification.className = 'notification ' + type;
   notification.textContent = message;
   document.body.appendChild(notification);
 
-  setTimeout(() => {
+  setTimeout(function () {
     notification.classList.add('hidden');
-    setTimeout(() => notification.remove(), 350);
+    setTimeout(function () {
+      notification.remove();
+    }, 300);
   }, 3000);
 }
 
-function getEstimateData() {
-  const area = Number(areaInput.value);
-  const sockets = Number(socketsInput.value);
+// Считаем стоимость сметы
+function calculate() {
+  // Тут получаем значения из формы
+  const area = Number(document.getElementById('area').value);
+  const sockets = Number(document.getElementById('sockets').value);
   const wallType = form.elements.wall.value;
   const floorType = form.elements.floor.value;
   const floor = CONFIG.floors[floorType];
   const wallMultiplier = CONFIG.walls[wallType];
 
-  if (!Number.isFinite(area) || area <= 0) {
-    throw new Error('Некорректные данные: площадь должна быть больше нуля.');
+  if (!Number.isFinite(area) || area <= 0 ||
+      !Number.isFinite(sockets) || sockets < 0 ||
+      !floor || !wallMultiplier) {
+    showNotification('Проверьте введённые данные', 'error');
+    return;
   }
 
-  if (!Number.isFinite(sockets) || sockets < 0) {
-    throw new Error('Некорректные данные: количество розеток не может быть отрицательным.');
-  }
-
-  const materials = (area * (CONFIG.area.materialsPerSquareMeter + floor.materialsPerSquareMeter) * wallMultiplier)
+  // Считаем стоимость материалов и работы
+  const materials = area * (CONFIG.area.materialsPerSquareMeter + floor.materialsPerSquareMeter) * wallMultiplier
     + sockets * CONFIG.sockets.materialsPerUnit;
-  const labor = (area * (CONFIG.area.laborPerSquareMeter + floor.laborPerSquareMeter) * wallMultiplier)
+  const labor = area * (CONFIG.area.laborPerSquareMeter + floor.laborPerSquareMeter) * wallMultiplier
     + sockets * CONFIG.sockets.laborPerUnit;
-  const total = materials + labor;
 
-  return {
-    area,
-    sockets,
-    wallType,
-    floorType,
-    materials,
-    labor,
-    total,
-    createdAt: new Date().toISOString(),
-  };
+  // Обновляем текст на странице
+  document.getElementById('area-value').textContent = Math.round(area) + ' м²';
+  document.getElementById('sockets-value').textContent = Math.round(sockets);
+  document.getElementById('materials-cost').textContent = Math.round(materials) + ' ₽';
+  document.getElementById('labor-cost').textContent = Math.round(labor) + ' ₽';
+  document.getElementById('total-cost').textContent = Math.round(materials + labor) + ' ₽';
 }
 
-// Пересчитывает смету и сразу обновляет значения на странице.
-function calculate() {
-  try {
-    const estimateData = getEstimateData();
-
-    areaValue.textContent = `${estimateData.area.toLocaleString('ru-RU')} м²`;
-    socketsValue.textContent = estimateData.sockets.toLocaleString('ru-RU');
-    materialsCost.textContent = formatCurrency(estimateData.materials);
-    laborCost.textContent = formatCurrency(estimateData.labor);
-    totalCost.textContent = formatCurrency(estimateData.total);
-    updateRange(areaInput);
-    updateRange(socketsInput);
-  } catch (error) {
-    console.error('Произошла ошибка при расчёте', error);
-
-    if (error instanceof Error && /площадь|некорректные|0/.test(error.message)) {
-      showNotification('Проверьте введённые данные', 'error');
-      return;
-    }
-
-    showNotification('Произошла ошибка при расчёте', 'error');
-  }
-}
-
+// Сохраняем данные сметы
 function saveEstimate() {
-  try {
-    const estimateData = getEstimateData();
+  const area = Number(document.getElementById('area').value);
+  const sockets = Number(document.getElementById('sockets').value);
+  const wallType = form.elements.wall.value;
+  const floorType = form.elements.floor.value;
+  const floor = CONFIG.floors[floorType];
+  const wallMultiplier = CONFIG.walls[wallType];
 
-    if (!isAuthorized) {
-      showNotification('Войдите, чтобы сохранить смету', 'error');
-      return;
-    }
-
-    // Имитация отправки данных в заглушку API без реального сетевого запроса.
-    console.log('Сохранение сметы через API_STUB:', estimateData);
-    if (typeof getConfigFromApiStub === 'function') {
-      console.log('Данные заглушки API:', getConfigFromApiStub());
-    }
-
-    showNotification('Смета сохранена', 'success');
-  } catch (error) {
-    console.error('Ошибка сохранения сметы:', error);
-    showNotification(error.message || 'Не удалось сохранить смету.', 'error');
+  if (!Number.isFinite(area) || area <= 0 ||
+      !Number.isFinite(sockets) || sockets < 0 ||
+      !floor || !wallMultiplier) {
+    showNotification('Проверьте введённые данные', 'error');
+    return;
   }
+
+  const materials = area * (CONFIG.area.materialsPerSquareMeter + floor.materialsPerSquareMeter) * wallMultiplier
+    + sockets * CONFIG.sockets.materialsPerUnit;
+  const labor = area * (CONFIG.area.laborPerSquareMeter + floor.laborPerSquareMeter) * wallMultiplier
+    + sockets * CONFIG.sockets.laborPerUnit;
+  const estimate = {
+    area: area,
+    wall: wallType,
+    floor: floorType,
+    sockets: sockets,
+    materials: Math.round(materials),
+    labor: Math.round(labor),
+    total: Math.round(materials + labor)
+  };
+
+  // Имитируем отправку на сервер
+  console.log('Смета для сохранения:', estimate);
+
+  // Если пользователь не вошёл — показываем сообщение
+  showNotification('Войдите, чтобы сохранить смету', 'error');
 }
 
 form.addEventListener('input', calculate);

@@ -3,73 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f5f2">
   <title>Калькулятор стоимости ремонта квартиры</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/api-stub.js"></script>
   <script src="js/script.js" defer></script>
 </head>
 <body>
-  <main class="calculator" aria-labelledby="page-title">
-    <header class="page-heading">
+  <main class="calculator">
+    <div class="page-heading">
       <p class="eyebrow">Планирование ремонта</p>
-      <h1 id="page-title">Калькулятор стоимости ремонта</h1>
+      <h1>Калькулятор стоимости ремонта</h1>
       <p class="intro">Предварительная смета по площади, стенам, полу и количеству розеток.</p>
-    </header>
+    </div>
 
     <form class="calculator-form" id="repair-form">
-      <section class="form-section" aria-labelledby="area-heading">
+      <!-- Площадь -->
+      <div class="form-group">
         <div class="section-heading">
-          <h2 id="area-heading">Площадь квартиры</h2>
-          <output class="value-output" id="area-value" for="area">60 м²</output>
+          <label for="area">Площадь квартиры</label>
+          <span class="value-output" id="area-value">60 м²</span>
         </div>
         <input id="area" name="area" type="range" min="10" max="200" value="60" step="1">
-        <div class="range-labels" aria-hidden="true"><span>10 м²</span><span>200 м²</span></div>
-      </section>
+        <div class="range-labels"><span>10 м²</span><span>200 м²</span></div>
+      </div>
 
-      <fieldset class="form-section choice-section">
-        <legend>Тип стен</legend>
+      <!-- Тип стен -->
+      <div class="form-group">
+        <label>Тип стен</label>
         <div class="radio-options">
           <label class="radio-option"><input type="radio" name="wall" value="brick" checked><span>Кирпич</span></label>
           <label class="radio-option"><input type="radio" name="wall" value="drywall"><span>Гипсокартон</span></label>
         </div>
-      </fieldset>
+      </div>
 
-      <section class="form-section">
-        <label class="field-label" for="floor">Материал пола</label>
+      <!-- Материал пола -->
+      <div class="form-group">
+        <label for="floor">Материал пола</label>
         <select id="floor" name="floor">
           <option value="laminate">Ламинат</option>
           <option value="parquet">Паркет</option>
           <option value="tile">Плитка</option>
         </select>
-      </section>
+      </div>
 
-      <section class="form-section" aria-labelledby="sockets-heading">
+      <!-- Розетки -->
+      <div class="form-group">
         <div class="section-heading">
-          <h2 id="sockets-heading">Количество розеток</h2>
-          <output class="value-output" id="sockets-value" for="sockets">12</output>
+          <label for="sockets">Количество розеток</label>
+          <span class="value-output" id="sockets-value">12</span>
         </div>
         <input id="sockets" name="sockets" type="range" min="0" max="50" value="12" step="1">
-        <div class="range-labels" aria-hidden="true"><span>0</span><span>50</span></div>
-      </section>
+        <div class="range-labels"><span>0</span><span>50</span></div>
+      </div>
 
       <div class="result-block">
-        <section class="estimate" aria-labelledby="estimate-heading" aria-live="polite">
+        <div class="estimate">
           <div class="estimate-heading">
-            <h2 id="estimate-heading">Предварительная смета</h2>
+            <h2>Предварительная смета</h2>
             <span class="estimate-note">Расчёт в рублях</span>
           </div>
-          <dl class="estimate-lines">
-            <div><dt>Материалы</dt><dd id="materials-cost">0 ₽</dd></div>
-            <div><dt>Работа</dt><dd id="labor-cost">0 ₽</dd></div>
-          </dl>
+          <div class="estimate-lines">
+            <div><span>Материалы</span><span id="materials-cost">0 ₽</span></div>
+            <div><span>Работа</span><span id="labor-cost">0 ₽</span></div>
+          </div>
           <div class="estimate-total"><span>Итого</span><strong id="total-cost">0 ₽</strong></div>
-        </section>
-
+        </div>
         <button id="save-btn" class="save-btn" type="button">Сохранить смету</button>
       </div>
     </form>
-    <footer class="page-footer">Ориентировочная оценка. Итоговая стоимость зависит от объекта и выбранных материалов.</footer>
+    <div class="page-footer">Ориентировочная оценка. Итоговая стоимость зависит от объекта и выбранных материалов.</div>
   </main>
 </body>
 </html>
