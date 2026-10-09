@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f5f2">
   <title>Калькулятор стоимости ремонта квартиры</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/api-stub.js"></script>
   <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -52,17 +53,21 @@
         <div class="range-labels" aria-hidden="true"><span>0</span><span>50</span></div>
       </section>
 
-      <section class="estimate" aria-labelledby="estimate-heading" aria-live="polite">
-        <div class="estimate-heading">
-          <h2 id="estimate-heading">Предварительная смета</h2>
-          <span class="estimate-note">Расчёт в рублях</span>
-        </div>
-        <dl class="estimate-lines">
-          <div><dt>Материалы</dt><dd id="materials-cost">0 ₽</dd></div>
-          <div><dt>Работа</dt><dd id="labor-cost">0 ₽</dd></div>
-        </dl>
-        <div class="estimate-total"><span>Итого</span><strong id="total-cost">0 ₽</strong></div>
-      </section>
+      <div class="result-block">
+        <section class="estimate" aria-labelledby="estimate-heading" aria-live="polite">
+          <div class="estimate-heading">
+            <h2 id="estimate-heading">Предварительная смета</h2>
+            <span class="estimate-note">Расчёт в рублях</span>
+          </div>
+          <dl class="estimate-lines">
+            <div><dt>Материалы</dt><dd id="materials-cost">0 ₽</dd></div>
+            <div><dt>Работа</dt><dd id="labor-cost">0 ₽</dd></div>
+          </dl>
+          <div class="estimate-total"><span>Итого</span><strong id="total-cost">0 ₽</strong></div>
+        </section>
+
+        <button id="save-btn" class="save-btn" type="button">Сохранить смету</button>
+      </div>
     </form>
     <footer class="page-footer">Ориентировочная оценка. Итоговая стоимость зависит от объекта и выбранных материалов.</footer>
   </main>

@@ -27,6 +27,8 @@ const socketsValue = document.querySelector('#sockets-value');
 const materialsCost = document.querySelector('#materials-cost');
 const laborCost = document.querySelector('#labor-cost');
 const totalCost = document.querySelector('#total-cost');
+const saveButton = document.getElementById('save-btn');
+const isAuthorized = false; // имитация: пользователь не авторизован
 
 // Форматирует сумму с разделителями, привычными для русской локали.
 function formatCurrency(amount) {
@@ -38,8 +40,19 @@ function updateRange(input) {
   input.style.setProperty('--range-progress', `${progress}%`);
 }
 
-// Пересчитывает смету и сразу обновляет значения на странице.
-function calculateEstimate() {
+function showNotification(message, type = 'success') {
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.classList.add('hidden');
+    setTimeout(() => notification.remove(), 350);
+  }, 3000);
+}
+
+function getEstimateData() {
   const area = Number(areaInput.value);
   const sockets = Number(socketsInput.value);
   const wallType = form.elements.wall.value;
@@ -47,20 +60,79 @@ function calculateEstimate() {
   const floor = CONFIG.floors[floorType];
   const wallMultiplier = CONFIG.walls[wallType];
 
+  if (!Number.isFinite(area) || area <= 0) {
+    throw new Error('Некорректные данные: площадь должна быть больше нуля.');
+  }
+
+  if (!Number.isFinite(sockets) || sockets < 0) {
+    throw new Error('Некорректные данные: количество розеток не может быть отрицательным.');
+  }
+
   const materials = (area * (CONFIG.area.materialsPerSquareMeter + floor.materialsPerSquareMeter) * wallMultiplier)
     + sockets * CONFIG.sockets.materialsPerUnit;
   const labor = (area * (CONFIG.area.laborPerSquareMeter + floor.laborPerSquareMeter) * wallMultiplier)
     + sockets * CONFIG.sockets.laborPerUnit;
+  const total = materials + labor;
 
-  areaValue.textContent = `${area.toLocaleString('ru-RU')} м²`;
-  socketsValue.textContent = sockets.toLocaleString('ru-RU');
-  materialsCost.textContent = formatCurrency(materials);
-  laborCost.textContent = formatCurrency(labor);
-  totalCost.textContent = formatCurrency(materials + labor);
-  updateRange(areaInput);
-  updateRange(socketsInput);
+  return {
+    area,
+    sockets,
+    wallType,
+    floorType,
+    materials,
+    labor,
+    total,
+    createdAt: new Date().toISOString(),
+  };
 }
 
-form.addEventListener('input', calculateEstimate);
-form.addEventListener('change', calculateEstimate);
-calculateEstimate();
+// Пересчитывает смету и сразу обновляет значения на странице.
+function calculate() {
+  try {
+    const estimateData = getEstimateData();
+
+    areaValue.textContent = `${estimateData.area.toLocaleString('ru-RU')} м²`;
+    socketsValue.textContent = estimateData.sockets.toLocaleString('ru-RU');
+    materialsCost.textContent = formatCurrency(estimateData.materials);
+    laborCost.textContent = formatCurrency(estimateData.labor);
+    totalCost.textContent = formatCurrency(estimateData.total);
+    updateRange(areaInput);
+    updateRange(socketsInput);
+  } catch (error) {
+    console.error('Произошла ошибка при расчёте', error);
+
+    if (error instanceof Error && /площадь|некорректные|0/.test(error.message)) {
+      showNotification('Проверьте введённые данные', 'error');
+      return;
+    }
+
+    showNotification('Произошла ошибка при расчёте', 'error');
+  }
+}
+
+function saveEstimate() {
+  try {
+    const estimateData = getEstimateData();
+
+    if (!isAuthorized) {
+      showNotification('Войдите, чтобы сохранить смету', 'error');
+      return;
+    }
+
+    // Имитация отправки данных в заглушку API без реального сетевого запроса.
+    console.log('Сохранение сметы через API_STUB:', estimateData);
+    if (typeof getConfigFromApiStub === 'function') {
+      console.log('Данные заглушки API:', getConfigFromApiStub());
+    }
+
+    showNotification('Смета сохранена', 'success');
+  } catch (error) {
+    console.error('Ошибка сохранения сметы:', error);
+    showNotification(error.message || 'Не удалось сохранить смету.', 'error');
+  }
+}
+
+form.addEventListener('input', calculate);
+form.addEventListener('change', calculate);
+document.getElementById('save-btn').addEventListener('click', saveEstimate);
+calculate();

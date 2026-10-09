@@ -67,9 +67,51 @@ select { width: 100%; min-height: 46px; padding: 0 40px 0 13px; border: 1px soli
 .estimate-lines dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .estimate-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; }
 .estimate-total strong { color: var(--accent); font-family: Georgia, serif; font-size: 25px; font-variant-numeric: tabular-nums; }
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 20px;
+  border: 0;
+  background: linear-gradient(135deg, var(--accent), #3f8a71);
+  color: white;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+  box-shadow: 0 10px 22px rgba(39, 108, 86, 0.18);
+}
+.save-btn:hover { transform: translateY(-1px); }
+.save-btn:active { transform: translateY(0); }
+.save-btn:focus-visible { outline: 3px solid rgba(39, 108, 86, 0.2); outline-offset: 4px; }
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(32, 39, 36, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(26px);
+  animation: notification-in 0.3s ease forwards;
+}
+.notification.success { background: #2f8f5f; }
+.notification.error { background: #d95454; }
+.notification.hidden { animation: notification-out 0.35s ease forwards; }
 .page-footer { max-width: 530px; margin: 20px auto 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
 
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes notification-in { to { opacity: 1; transform: translateX(0); } }
+@keyframes notification-out { to { opacity: 0; transform: translateX(26px); } }
 
 @media (max-width: 640px) {
   body { padding: 20px 12px; }
