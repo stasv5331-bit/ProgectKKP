@@ -1,1 +1,5 @@
-// Заглушка API — потом заменим на реальный сервер.
+// Заглушка API — Степан
+
+function checkAuthStub() {
+  return true;
+}
