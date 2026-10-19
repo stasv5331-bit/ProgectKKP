@@ -1,3 +1,5 @@
+// Логика клиента — Стас
+
 // Цены и коэффициенты для расчёта
 const CONFIG = {
   area: {
@@ -20,6 +22,7 @@ const CONFIG = {
 };
 
 const form = document.getElementById('repair-form');
+let isAuthorized = false;
 
 // Показываем уведомление
 function showNotification(message, type) {
@@ -100,11 +103,27 @@ function saveEstimate() {
   // Имитируем отправку на сервер
   console.log('Смета для сохранения:', estimate);
 
-  // Если пользователь не вошёл — показываем сообщение
-  showNotification('Войдите, чтобы сохранить смету', 'error');
+  if (!isAuthorized) {
+    showNotification('Войдите, чтобы сохранить смету', 'error');
+    return;
+  }
+
+  showNotification('Смета сохранена', 'success');
 }
 
 form.addEventListener('input', calculate);
 form.addEventListener('change', calculate);
 document.getElementById('save-btn').addEventListener('click', saveEstimate);
+document.getElementById('login-btn').addEventListener('click', function () {
+  if (checkAuthStub()) {
+    isAuthorized = true;
+    document.getElementById('login-btn').style.display = 'none';
+    document.getElementById('user-panel').style.display = 'block';
+  }
+});
+document.getElementById('logout-btn').addEventListener('click', function () {
+  isAuthorized = false;
+  document.getElementById('login-btn').style.display = 'block';
+  document.getElementById('user-panel').style.display = 'none';
+});
 calculate();
