@@ -1,3 +1,5 @@
+/* Стили для блока авторизации — Мырзайым */
+
 * {
   box-sizing: border-box;
 }
@@ -175,6 +177,22 @@ select {
   color: #276c56;
   font-family: Georgia, serif;
   font-size: 24px;
+}
+
+.user-panel {
+  padding: 15px;
+  background: #f0f7f4;
+  border-radius: 6px;
+  margin-bottom: 15px;
+}
+
+.logout-btn {
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 /* Кнопка */
