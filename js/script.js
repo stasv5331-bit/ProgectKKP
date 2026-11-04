@@ -79,21 +79,22 @@ function downloadEstimatePdf() {
   const floorPrices = CONFIG.floors[floor];
   const wallMultiplier = CONFIG.walls[wall];
 
-  if (!Number.isFinite(area) || !Number.isFinite(sockets) ||
+  if (!Number.isFinite(area) || area <= 0 ||
+      !Number.isFinite(sockets) || sockets < 0 ||
       !floorPrices || !wallMultiplier) {
     showNotification('Сначала рассчитайте смету', 'error');
     return;
   }
 
-  const materials = Math.round(
+  const materialsCost =
     area * (CONFIG.area.materialsPerSquareMeter + floorPrices.materialsPerSquareMeter) * wallMultiplier
-      + sockets * CONFIG.sockets.materialsPerUnit
-  );
-  const labor = Math.round(
+      + sockets * CONFIG.sockets.materialsPerUnit;
+  const laborCost =
     area * (CONFIG.area.laborPerSquareMeter + floorPrices.laborPerSquareMeter) * wallMultiplier
-      + sockets * CONFIG.sockets.laborPerUnit
-  );
-  const total = materials + labor;
+      + sockets * CONFIG.sockets.laborPerUnit;
+  const materials = Math.round(materialsCost);
+  const labor = Math.round(laborCost);
+  const total = Math.round(materialsCost + laborCost);
 
   if (total <= 0) {
     showNotification('Сначала рассчитайте смету', 'error');
@@ -107,28 +108,32 @@ function downloadEstimatePdf() {
 
   const wallName = wall === 'brick' ? 'Кирпич' : 'Гипсокартон';
   const floorName = form.querySelector('#floor option:checked').textContent;
-  const pdfContent = document.createElement('div');
-  pdfContent.style.cssText = 'width: 700px; padding: 32px; color: #333; background: #fff; font-family: Arial, sans-serif;';
-  pdfContent.innerHTML = `
-    <h1 style="margin: 0 0 24px; color: #276c56;">Смета ремонта</h1>
-    <h2 style="margin: 0 0 12px;">Параметры</h2>
-    <p>Площадь: ${area} м²</p>
-    <p>Стены: ${wallName}</p>
-    <p>Пол: ${floorName}</p>
-    <p>Количество розеток: ${sockets}</p>
-    <h2 style="margin: 24px 0 12px;">Стоимость</h2>
-    <table style="width: 100%; border-collapse: collapse;">
-      <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;">Материалы</td><td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">${materials.toLocaleString('ru-RU')} ₽</td></tr>
-      <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;">Работа</td><td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">${labor.toLocaleString('ru-RU')} ₽</td></tr>
-      <tr><th style="padding: 12px 10px; text-align: left;">Итого</th><th style="padding: 12px 10px; text-align: right;">${total.toLocaleString('ru-RU')} ₽</th></tr>
-    </table>
+  const date = new Date().toLocaleDateString('ru-RU');
+  const htmlString = `
+    <div style="width: 700px; padding: 32px; color: #333; background: #fff; font-family: Arial, sans-serif;">
+      <h1 style="margin: 0 0 24px; color: #276c56;">Смета ремонта</h1>
+      <p>Площадь: ${area} м²</p>
+      <p>Тип стен: ${wallName}</p>
+      <p>Материал пола: ${floorName}</p>
+      <p>Количество розеток: ${sockets}</p>
+      <table border="1" style="width: 100%; border-collapse: collapse;">
+        <tr><td style="padding: 10px;">Материалы</td><td style="padding: 10px; text-align: right;">${materials.toLocaleString('ru-RU')} ₽</td></tr>
+        <tr><td style="padding: 10px;">Работа</td><td style="padding: 10px; text-align: right;">${labor.toLocaleString('ru-RU')} ₽</td></tr>
+        <tr><td style="padding: 10px;"><b>Итого</b></td><td style="padding: 10px; text-align: right;"><b>${total.toLocaleString('ru-RU')} ₽</b></td></tr>
+      </table>
+      <p style="margin-top: 20px;">Дата: ${date}</p>
+    </div>
   `;
+  const pdfContent = document.createElement('div');
+  pdfContent.innerHTML = htmlString;
   document.body.appendChild(pdfContent);
 
   html2pdf()
     .set({
       margin: 10,
       filename: 'smeta-remonta.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     })
     .from(pdfContent)
