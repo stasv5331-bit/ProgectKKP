@@ -23,7 +23,6 @@ const CONFIG = {
 
 const form = document.getElementById('repair-form');
 let isAuthorized = false;
-let hasCalculatedEstimate = false;
 
 // Показываем уведомление
 function showNotification(message, type) {
@@ -42,7 +41,6 @@ function showNotification(message, type) {
 
 // Считаем стоимость сметы
 function calculate() {
-  hasCalculatedEstimate = false;
   // Тут получаем значения из формы
   const area = Number(document.getElementById('area').value);
   const sockets = Number(document.getElementById('sockets').value);
@@ -70,12 +68,34 @@ function calculate() {
   document.getElementById('materials-cost').textContent = Math.round(materials) + ' ₽';
   document.getElementById('labor-cost').textContent = Math.round(labor) + ' ₽';
   document.getElementById('total-cost').textContent = Math.round(materials + labor) + ' ₽';
-  hasCalculatedEstimate = true;
 }
 
 // Скачиваем текущую смету в PDF
 function downloadEstimatePdf() {
-  if (!hasCalculatedEstimate) {
+  const area = Number(document.getElementById('area').value);
+  const wall = form.elements.wall.value;
+  const floor = form.elements.floor.value;
+  const sockets = Number(document.getElementById('sockets').value);
+  const floorPrices = CONFIG.floors[floor];
+  const wallMultiplier = CONFIG.walls[wall];
+
+  if (!Number.isFinite(area) || !Number.isFinite(sockets) ||
+      !floorPrices || !wallMultiplier) {
+    showNotification('Сначала рассчитайте смету', 'error');
+    return;
+  }
+
+  const materials = Math.round(
+    area * (CONFIG.area.materialsPerSquareMeter + floorPrices.materialsPerSquareMeter) * wallMultiplier
+      + sockets * CONFIG.sockets.materialsPerUnit
+  );
+  const labor = Math.round(
+    area * (CONFIG.area.laborPerSquareMeter + floorPrices.laborPerSquareMeter) * wallMultiplier
+      + sockets * CONFIG.sockets.laborPerUnit
+  );
+  const total = materials + labor;
+
+  if (total <= 0) {
     showNotification('Сначала рассчитайте смету', 'error');
     return;
   }
@@ -85,16 +105,40 @@ function downloadEstimatePdf() {
     return;
   }
 
-  const estimate = document.querySelector('.estimate');
+  const wallName = wall === 'brick' ? 'Кирпич' : 'Гипсокартон';
+  const floorName = form.querySelector('#floor option:checked').textContent;
+  const pdfContent = document.createElement('div');
+  pdfContent.style.cssText = 'width: 700px; padding: 32px; color: #333; background: #fff; font-family: Arial, sans-serif;';
+  pdfContent.innerHTML = `
+    <h1 style="margin: 0 0 24px; color: #276c56;">Смета ремонта</h1>
+    <h2 style="margin: 0 0 12px;">Параметры</h2>
+    <p>Площадь: ${area} м²</p>
+    <p>Стены: ${wallName}</p>
+    <p>Пол: ${floorName}</p>
+    <p>Количество розеток: ${sockets}</p>
+    <h2 style="margin: 24px 0 12px;">Стоимость</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;">Материалы</td><td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">${materials.toLocaleString('ru-RU')} ₽</td></tr>
+      <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;">Работа</td><td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">${labor.toLocaleString('ru-RU')} ₽</td></tr>
+      <tr><th style="padding: 12px 10px; text-align: left;">Итого</th><th style="padding: 12px 10px; text-align: right;">${total.toLocaleString('ru-RU')} ₽</th></tr>
+    </table>
+  `;
+  document.body.appendChild(pdfContent);
+
   html2pdf()
     .set({
       margin: 10,
       filename: 'smeta-remonta.pdf',
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     })
-    .from(estimate)
+    .from(pdfContent)
     .save()
-    .catch(function () {
+    .then(function () {
+      pdfContent.remove();
+    })
+    .catch(function (error) {
+      pdfContent.remove();
+      console.error('Ошибка при создании PDF:', error);
       showNotification('Не удалось создать PDF', 'error');
     });
 }
