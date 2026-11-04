@@ -242,6 +242,16 @@ select {
   background: #1f5946;
 }
 
+.estimate-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.estimate-actions .save-btn {
+  flex: 1;
+  width: auto;
+}
+
 /* Уведомления */
 .notification {
   position: fixed;
