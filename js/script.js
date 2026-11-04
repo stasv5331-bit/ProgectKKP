@@ -23,6 +23,7 @@ const CONFIG = {
 
 const form = document.getElementById('repair-form');
 let isAuthorized = false;
+let hasCalculatedEstimate = false;
 
 // Показываем уведомление
 function showNotification(message, type) {
@@ -41,6 +42,7 @@ function showNotification(message, type) {
 
 // Считаем стоимость сметы
 function calculate() {
+  hasCalculatedEstimate = false;
   // Тут получаем значения из формы
   const area = Number(document.getElementById('area').value);
   const sockets = Number(document.getElementById('sockets').value);
@@ -68,6 +70,33 @@ function calculate() {
   document.getElementById('materials-cost').textContent = Math.round(materials) + ' ₽';
   document.getElementById('labor-cost').textContent = Math.round(labor) + ' ₽';
   document.getElementById('total-cost').textContent = Math.round(materials + labor) + ' ₽';
+  hasCalculatedEstimate = true;
+}
+
+// Скачиваем текущую смету в PDF
+function downloadEstimatePdf() {
+  if (!hasCalculatedEstimate) {
+    showNotification('Сначала рассчитайте смету', 'error');
+    return;
+  }
+
+  if (typeof html2pdf !== 'function') {
+    showNotification('Не удалось загрузить библиотеку для PDF', 'error');
+    return;
+  }
+
+  const estimate = document.querySelector('.estimate');
+  html2pdf()
+    .set({
+      margin: 10,
+      filename: 'smeta-remonta.pdf',
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    })
+    .from(estimate)
+    .save()
+    .catch(function () {
+      showNotification('Не удалось создать PDF', 'error');
+    });
 }
 
 // Сохраняем данные сметы
@@ -114,6 +143,7 @@ function saveEstimate() {
 form.addEventListener('input', calculate);
 form.addEventListener('change', calculate);
 document.getElementById('save-btn').addEventListener('click', saveEstimate);
+document.getElementById('pdf-btn').addEventListener('click', downloadEstimatePdf);
 document.getElementById('login-btn').addEventListener('click', function () {
   if (checkAuthStub()) {
     isAuthorized = true;

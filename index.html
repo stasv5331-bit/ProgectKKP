@@ -6,6 +6,7 @@
   <title>Калькулятор стоимости ремонта квартиры</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/api-stub.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -73,7 +74,10 @@
           <button id="logout-btn" class="logout-btn" type="button">Выйти</button>
         </div>
         <button id="login-btn" class="save-btn" type="button" style="margin-bottom: 10px;">Войти</button>
-        <button id="save-btn" class="save-btn" type="button">Сохранить смету</button>
+        <div class="estimate-actions">
+          <button id="save-btn" class="save-btn" type="button">Сохранить смету</button>
+          <button id="pdf-btn" class="save-btn" type="button">Скачать PDF</button>
+        </div>
       </div>
     </form>
     <div class="page-footer">Ориентировочная оценка. Итоговая стоимость зависит от объекта и выбранных материалов.</div>
