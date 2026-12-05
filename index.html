@@ -6,7 +6,6 @@
   <title>Калькулятор стоимости ремонта квартиры</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/api-stub.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -15,6 +14,9 @@
       <p class="eyebrow">Планирование ремонта</p>
       <h1>Калькулятор стоимости ремонта</h1>
       <p class="intro">Предварительная смета по площади, стенам, полу и количеству розеток.</p>
+      <a href="about.html">О проекте</a>
+      <button id="theme-btn" type="button" class="save-btn" aria-pressed="false">Тёмная тема</button>
+      <button id="login-btn" class="save-btn login-header-btn" type="button">Войти</button>
     </div>
 
     <form class="calculator-form" id="repair-form">
@@ -30,17 +32,17 @@
 
       <!-- Тип стен -->
       <div class="form-group">
-        <label>Тип стен</label>
+        <label title="Выберите материал стен квартиры">Тип стен</label>
         <div class="radio-options">
-          <label class="radio-option"><input type="radio" name="wall" value="brick" checked><span>Кирпич</span></label>
-          <label class="radio-option"><input type="radio" name="wall" value="drywall"><span>Гипсокартон</span></label>
+          <label class="radio-option"><input type="radio" name="wall" value="brick" title="Кирпичные стены" checked><span>Кирпич</span></label>
+          <label class="radio-option"><input type="radio" name="wall" value="drywall" title="Стены из гипсокартона"><span>Гипсокартон</span></label>
         </div>
       </div>
 
       <!-- Материал пола -->
       <div class="form-group">
-        <label for="floor">Материал пола</label>
-        <select id="floor" name="floor">
+        <label for="floor" title="Выберите материал для пола">Материал пола</label>
+        <select id="floor" name="floor" title="Выберите материал для пола">
           <option value="laminate">Ламинат</option>
           <option value="parquet">Паркет</option>
           <option value="tile">Плитка</option>
@@ -70,17 +72,50 @@
           <div class="estimate-total"><span>Итого</span><strong id="total-cost">0 ₽</strong></div>
         </div>
         <div class="user-panel" id="user-panel" style="display: none;">
-          <p>Вы вошли как: Пользователь</p>
+          <p>Вы вошли как: <span id="user-name"></span></p>
           <button id="logout-btn" class="logout-btn" type="button">Выйти</button>
         </div>
-        <button id="login-btn" class="save-btn" type="button" style="margin-bottom: 10px;">Войти</button>
         <div class="estimate-actions">
           <button id="save-btn" class="save-btn" type="button">Сохранить смету</button>
           <button id="pdf-btn" class="save-btn" type="button">Скачать PDF</button>
+          <button id="excel-btn" class="save-btn" type="button">Скачать Excel</button>
         </div>
       </div>
     </form>
+
+    <section class="details-block" id="estimate-details">
+      <h2>Детализация сметы</h2>
+      <table class="estimate-table">
+        <thead><tr><th>Позиция</th><th>Стоимость</th></tr></thead>
+        <tbody>
+          <tr><td>Материалы</td><td id="details-materials">0 ₽</td></tr>
+          <tr><td>Работа</td><td id="details-labor">0 ₽</td></tr>
+          <tr class="table-total"><td>Итого</td><td id="details-total">0 ₽</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="saved-estimates">
+      <h2>Мои сохранённые сметы</h2>
+      <div id="saved-estimates-list"></div>
+    </section>
+
     <div class="page-footer">Ориентировочная оценка. Итоговая стоимость зависит от объекта и выбранных материалов.</div>
   </main>
+
+  <div class="modal-overlay" id="auth-modal" style="display: none;">
+    <div class="auth-modal">
+      <button class="modal-close" id="close-auth-modal" type="button" title="Закрыть">×</button>
+      <h2>Авторизация</h2>
+      <label for="auth-login">Логин</label>
+      <input id="auth-login" type="text" autocomplete="username">
+      <label for="auth-password">Пароль</label>
+      <input id="auth-password" type="password" autocomplete="current-password">
+      <div class="modal-actions">
+        <button id="auth-submit" class="save-btn" type="button">Войти</button>
+        <button id="register-submit" class="save-btn" type="button">Зарегистрироваться</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
