@@ -476,7 +476,7 @@ select {
 [data-theme="dark"] { color-scheme: dark; }
 [data-theme="dark"] body { color: #e8eee9; background: #101914; }
 [data-theme="dark"] :is(.calculator, .auth-modal, .user-panel, .saved-estimate,
-  input:not([type="range"]), select, .estimate, .estimate-details, th, td) {
+  input:not([type="range"]), select, .estimate, .details-block, th, td) {
   color: #e8eee9;
   background: #1b2b22;
   border-color: #3b5747;
@@ -488,7 +488,7 @@ select {
   border-color: #3b5747;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .estimate-details { animation: estimate-appear 220ms ease-out; }
+  .estimate, .details-block { animation: estimate-appear 220ms ease-out; }
   @keyframes estimate-appear {
     from { opacity: 0; transform: translateY(4px); }
   }

@@ -19,4 +19,9 @@ assert.equal(api.validateEstimateStub({ ...validData, area: 0 }).valid, false);
 assert.equal(api.validateEstimateStub({ ...validData, sockets: 51 }).valid, false);
 assert.equal(api.validateEstimateStub({ ...validData, floor: '' }).valid, false);
 
+for (const invalid of [{ area: 9 }, { area: 201 }, { area: 10.5 }, { sockets: ' ' }, { wall: 'constructor' }]) {
+  assert.equal(api.validateEstimateStub({ ...validData, ...invalid }).valid, false);
+}
+assert.equal(api.validateEstimateStub({ ...validData, area: 200, sockets: 50 }).valid, true);
+
 console.log('Тесты API пройдены');

@@ -48,10 +48,10 @@ def local_password():
 
 
 class EstimateParameters(BaseModel):
-    area: float = Field(ge=10, le=200)
+    area: int = Field(strict=True, ge=10, le=200)
     wall_type: Literal['brick', 'drywall']
     floor_material: Literal['laminate', 'parquet', 'tile']
-    sockets: int = Field(ge=0, le=50)
+    sockets: int = Field(strict=True, ge=0, le=50)
 
 
 def calculate_cost(data: EstimateParameters):

@@ -1,26 +1,6 @@
 // Логика клиента — Стас
 
 // Цены и коэффициенты для расчёта
-const CONFIG = {
-  area: {
-    materialsPerSquareMeter: 8500,
-    laborPerSquareMeter: 6200
-  },
-  walls: {
-    brick: 1.15,
-    drywall: 1
-  },
-  floors: {
-    laminate: { materialsPerSquareMeter: 1800, laborPerSquareMeter: 900 },
-    parquet: { materialsPerSquareMeter: 5200, laborPerSquareMeter: 2400 },
-    tile: { materialsPerSquareMeter: 3600, laborPerSquareMeter: 2100 }
-  },
-  sockets: {
-    materialsPerUnit: 450,
-    laborPerUnit: 850
-  }
-};
-
 const form = document.getElementById('repair-form');
 const apiBase = location.port === '8000' ? location.origin : 'http://localhost:8000';
 let session = null;
@@ -90,41 +70,31 @@ function calculate() {
   const sockets = Number(document.getElementById('sockets').value);
   const wallType = form.elements.wall.value;
   const floorType = form.elements.floor.value;
-  const floor = CONFIG.floors[floorType];
-  const wallMultiplier = CONFIG.walls[wallType];
-  const validation = validateEstimateStub({
-    area: document.getElementById('area').value,
-    sockets: document.getElementById('sockets').value,
+  const estimate = calculateEstimateStub({
+    area: form.elements.area.value,
+    sockets: form.elements.sockets.value,
     wall: wallType,
     floor: floorType
   });
-
-  if (!validation.valid || sockets > 50 || !floor || !wallMultiplier) {
-    showNotification(validation.message || 'Проверьте введённые данные', 'error');
-    return;
+  if (!estimate.valid) {
+    showNotification(estimate.message, 'error');
+    return false;
   }
-
-  // Считаем стоимость материалов и работы
-  const materials = area * (CONFIG.area.materialsPerSquareMeter + floor.materialsPerSquareMeter) * wallMultiplier
-    + sockets * CONFIG.sockets.materialsPerUnit;
-  const labor = area * (CONFIG.area.laborPerSquareMeter + floor.laborPerSquareMeter) * wallMultiplier
-    + sockets * CONFIG.sockets.laborPerUnit;
-
-  // Обновляем текст на странице
+  const { materials, labor, total } = estimate;
   document.getElementById('area-value').textContent = Math.round(area) + ' м²';
   document.getElementById('sockets-value').textContent = Math.round(sockets);
-  document.getElementById('materials-cost').textContent = Math.round(materials) + ' ₽';
-  document.getElementById('labor-cost').textContent = Math.round(labor) + ' ₽';
-  document.getElementById('total-cost').textContent = Math.round(materials + labor) + ' ₽';
-  document.getElementById('details-materials').textContent = Math.round(materials).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('details-labor').textContent = Math.round(labor).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('details-total').textContent = Math.round(materials + labor).toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('materials-cost').textContent = materials + ' ₽';
+  document.getElementById('labor-cost').textContent = labor + ' ₽';
+  document.getElementById('total-cost').textContent = total + ' ₽';
+  document.getElementById('details-materials').textContent = materials.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('details-labor').textContent = labor.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('details-total').textContent = total.toLocaleString('ru-RU') + ' ₽';
 }
 
 // Скачиваем текущую смету в PDF
 function downloadEstimatePdf() {
   // обновляем смету перед созданием PDF
-  calculate();
+  if (calculate() === false) return;
 
   // получаем значения из формы
   const area = Number(document.getElementById('area').value);

@@ -6,7 +6,7 @@ function checkAuthStub() {
 
 // Проверяем данные сметы
 function validateEstimateStub(data) {
-  if (!data || data.area === '' || data.sockets === '' || !data.wall || !data.floor) {
+  if (!data || String(data.area).trim() === '' || String(data.sockets).trim() === '' || !data.wall || !data.floor) {
     return { valid: false, message: 'Заполните все поля' };
   }
 
@@ -15,15 +15,15 @@ function validateEstimateStub(data) {
   const walls = { brick: true, drywall: true };
   const floors = { laminate: true, parquet: true, tile: true };
 
-  if (!Number.isFinite(area) || area <= 0) {
-    return { valid: false, message: 'Площадь должна быть больше 0' };
+  if (!Number.isInteger(area) || area < 10 || area > 200) {
+    return { valid: false, message: 'Площадь должна быть от 10 до 200 м²' };
   }
 
   if (!Number.isInteger(sockets) || sockets < 0 || sockets > 50) {
     return { valid: false, message: 'Количество розеток должно быть от 0 до 50' };
   }
 
-  if (!walls[data.wall] || !floors[data.floor]) {
+  if (!Object.hasOwn(walls, data.wall) || !Object.hasOwn(floors, data.floor)) {
     return { valid: false, message: 'Заполните все поля' };
   }
 
