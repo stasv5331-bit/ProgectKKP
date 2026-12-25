@@ -34,3 +34,25 @@ class CalculateTest(unittest.TestCase):
     def test_save_requires_session(self):
         response = self.client.post('/save_estimate', json=self.parameters)
         self.assertEqual(response.status_code, 401)
+
+    def test_all_finishes(self):
+        expected = {
+            ('brick', 'laminate'): 1216200,
+            ('brick', 'parquet'): 1554300,
+            ('brick', 'tile'): 1423200,
+            ('drywall', 'laminate'): 1059600,
+            ('drywall', 'parquet'): 1353600,
+            ('drywall', 'tile'): 1239600,
+        }
+        for (wall, floor), total in expected.items():
+            with self.subTest(wall=wall, floor=floor):
+                params = self.parameters | {'wall_type': wall, 'floor_material': floor}
+                response = self.client.post('/calculate', json=params)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()['total_cost'], total)
+
+    def test_private_routes_require_session(self):
+        for method, path in [('GET', '/my_estimates'), ('DELETE', '/my_estimates/1'),
+                             ('GET', '/export_excel/1'), ('POST', '/logout')]:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.request(method, path).status_code, 401)

@@ -323,11 +323,9 @@ async def get_estimates():
         raise HTTPException(status_code=500, detail='Не удалось подключиться к базе данных')
 
     try:
-        cursor = conn.cursor()
-        cursor.execute('SELECT * FROM estimates WHERE username IS NULL ORDER BY created_at DESC LIMIT 10')
-        rows = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        with closing(conn), conn.cursor() as cursor:
+            cursor.execute('SELECT * FROM estimates WHERE username IS NULL ORDER BY created_at DESC LIMIT 10')
+            rows = cursor.fetchall()
 
         # формируем список смет
         estimates = []
@@ -358,11 +356,9 @@ async def export_excel(estimate_id: int, session=Depends(session_user)):
         raise HTTPException(status_code=500, detail='Не удалось подключиться к базе данных')
 
     try:
-        cursor = conn.cursor()
-        cursor.execute('SELECT * FROM estimates WHERE id = %s AND username = %s', (estimate_id, username))
-        row = cursor.fetchone()
-        cursor.close()
-        conn.close()
+        with closing(conn), conn.cursor() as cursor:
+            cursor.execute('SELECT * FROM estimates WHERE id = %s AND username = %s', (estimate_id, username))
+            row = cursor.fetchone()
 
         if not row:
             raise HTTPException(status_code=404, detail='Смета не найдена')
